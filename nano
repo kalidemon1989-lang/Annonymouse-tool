@@ -1,0 +1,39 @@
+import os
+
+BANNER = """
+🧠 kalidemon - Pentesting Intelligence Core
+--------------------------------------------
+Type 'help' to list available modules.
+Type 'exit' to quit.
+"""
+
+MODULES = {
+    'wifi': 'modules/wifi_buster.py',
+    'scan': 'modules/net_scan.py',
+    'shells': 'modules/reverse_shells.py',
+    'stealth': 'modules/stealth.py',
+    'ai': 'modules/ai_assist.py'
+}
+
+def run_module(module_name):
+    if module_name not in MODULES:
+        print("[!] Unknown module.")
+        return
+    os.system(f'python3 {MODULES[module_name]}')
+
+def main():
+    print(BANNER)
+    while True:
+        cmd = input("kalidemon> ").strip().lower()
+        if cmd == 'exit':
+            print("Exiting...")
+            break
+        elif cmd == 'help':
+            print("Available modules:", ', '.join(MODULES.keys()))
+        elif cmd in MODULES:
+            run_module(cmd)
+        else:
+            print("[?] Unknown command. Type 'help'.")
+
+if __name__ == "__main__":
+    main()

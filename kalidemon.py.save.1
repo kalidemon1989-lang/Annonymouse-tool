@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+import sys
+import importlib
+from modules import assistant, scrcpy_integration
+
+def main():
+    print("Witaj w Kalidemon!")
+    print("Podpowiedź:", assistant.get_hint("camera"))
+    
+    # uruchom scrcpy
+    scrcpy_integration.start_scrcpy()
+
+if __name__ == "__main__":
+    main()
+
+def load_modules():
+    modules = {}
+    for filename in os.listdir("modules"):
+        if filename.endswith(".py"):
+            modulename = filename[:-3]
+            mod = importlib.import_module(f"modules.{modulename}")
+            modules[modulename] = mod
+    return modules
+
+modules = load_modules()
+
+from modules.camera_manager import is_camera_active, list_video_devices, start_camera_stream, stop_camera_stream
+
+def camera_check_and_start():
+    print("[*] Sprawdzam status kamery...")
+    if is_camera_active():
+        print("[!] Kamera jest już aktywna")
+    else:
+        print("[*] Kamera nieaktywna, lista dostępnych urządzeń:")
+        print(list_video_devices())
+        print("[*] Uruchamiam strumień z /dev/video0")
+        result = start_camera_stream()
+        if result == True:
+            print("[+] Kamera uruchomiona")
+        else:
+            print(f"[!] Problem: {result}")
+
+# potem w mainie lub w menu
+camera_check_and_start()
+
+REQUIRED_APT_PACKAGES = ['python3', 'python3-pip', 'nmap', 'arp-scan']
+REQUIRED_PYTHON_PACKAGES = ['opencv-python', 'numpy', 'requests']
+
+MODULES = {
+    'phone': 'modules/phone_scanner.py',
+    'phone_cam': 'modules/phone_cam_advanced.py',
+    'wifi': 'modules/wifi_buster.py',
+    'scan': 'modules/net_scan.py',
+    'shells': 'modules/reverse_shells.py',
+    'stealth': 'modules/stealth.py',
+    'ai': 'modules/ai_assist.py'
+}
+
+def install_apt_packages():
+    print("[*] Instalacja pakietów systemowych...")
+    subprocess.run(['apt', 'update'])
+    subprocess.run(['apt', 'install', '-y'] + REQUIRED_APT_PACKAGES)
+
+def install_python_packages():
+    print("[*] Instalacja pakietów Python...")
+    subprocess.run([sys.executable, '-m', 'pip', 'install', '--upgrade', 'pip'])
+    subprocess.run([sys.executable, '-m', 'pip', 'install'] + REQUIRED_PYTHON_PACKAGES)
+
+def run_module(module_name):
+    if module_name not in MODULES:
+        print("[!] Nieznany moduł:", module_name)
+        return
+    os.system(f'{sys.executable} {MODULES[module_name]}')
+
+def main():
+    print("""
+🧠 kalidemon - Pentesting Intelligence Core
+--------------------------------------------
+Type 'help' to list available modules.
+Type 'exit' to quit.
+""")
+    while True:
+        cmd = input("kalidemon> ").strip().lower()
+        if cmd == "exit":
+            break
+        elif cmd == "help":
+            print("Dostępne moduły:", ', '.join(MODULES.keys()))
+            print("Dostępne komendy: setup (instalacja), update (git pull), exit")
+        elif cmd == "setup":
+            install_apt_packages()
+            install_python_packages()
+            print("[*] Setup zakończony.")
+        elif cmd == "update":
+            if os.path.exists('.git'):
+                print("[*] Aktualizacja repozytorium...")
+                subprocess.run(['git', 'pull'])
+            else:
+                print("[!] To nie jest repozytorium git.")
+        elif cmd in MODULES:
+            run_module(cmd)
+        else:
+            print("[?] Nieznane polecenie. Wpisz 'help'.")
+
+if __name__ == "__main__":
+    main()
+    
+from integrations.adb_integration import adb_devices, adb_shell_command
+from integrations.scrcpy_integration import start_scrcpy
+
+def main():
+    devices = adb_devices()
+    print("Podłączone urządzenia ADB:", devices)
+    if devices:
+        print("Lista plików /sdcard/ na pierwszym urządzeniu:")
+        print(adb_shell_command(devices[0], "ls /sdcard/"))
+
+    scrcpy_status = start_scrcpy()
+    print(scrcpy_status)
+
+if __name__ == "__main__":
+    main()

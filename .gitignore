@@ -1,0 +1,50 @@
+# editor / temp
+*.swp
+*.swo
+*~
+*.save
+*.bak
+
+# shell / profile / auth
+.bash_history
+.zsh_history
+.profile
+/.ICEauthority
+/.Xauthority
+.git-credentials
+.openai_key.save
+token*
+token*.txt
+
+# captures / wordlists / large
+*.pcap
+*.pcapng
+*.hc22000
+*.pot
+*.log
+*.gz
+rockyou.txt
+generated_wordlist.txt
+profiled_wifi_wordlist.txt
+smart_wifi_wordlist.txt
+wifi_attack_logs_*/
+
+# python / venv / caches
+venv/
+.pytest_cache/
+__pycache__/
+*.pyc
+pyvenv.cfg
+
+# IDE / node
+.vscode/
+.idea/
+node_modules/
+
+# personal folders
+Desktop/
+Downloads/
+Documents/
+Pictures/
+BurpSuite/
+Mobile-Security-Framework-MobSF/
